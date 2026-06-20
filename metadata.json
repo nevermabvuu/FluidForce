@@ -1,0 +1,6 @@
+{
+  "name": "Pump Selection Application",
+  "description": "An interactive engineering application for pump database management, curve generation (flow-head, efficiency, power, NPSHR), selection, and comparison.",
+  "requestFramePermissions": [],
+  "majorCapabilities": ["MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"]
+}

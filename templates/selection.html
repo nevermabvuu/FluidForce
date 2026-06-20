@@ -1,0 +1,326 @@
+<div class="grid grid-cols-1 xl:grid-cols-12 gap-8 font-sans">
+  <!-- Parameter Entry Column -->
+  <div class="xl:col-span-4 space-y-6">
+    <div class="bg-[#0d0d0d] p-6 rounded border border-white/5 space-y-5 shadow-2xl">
+      <h3 class="text-sm font-serif-clean italic text-amber-200 border-b border-amber-900/50 pb-2 flex items-center gap-2">
+        <i data-lucide="filter" class="h-4 w-4 text-amber-500"></i>
+        Duty Parameters
+      </h3>
+
+      <div class="space-y-4">
+        <!-- Flow rate input -->
+        <div>
+          <label class="block text-[10px] uppercase text-slate-500 tracking-wider mb-1">Required Flow Rate (Q)</label>
+          <div class="flex items-center gap-2">
+            <input
+              type="range"
+              min="5"
+              max="500"
+              id="input-flow-range"
+              value="75"
+              oninput="syncFlowInputs(this.value)"
+              class="w-full accent-amber-500 h-1 bg-black rounded-lg"
+            />
+            <input
+              type="number"
+              id="input-flow"
+              value="75"
+              oninput="syncFlowInputs(this.value)"
+              style="width: 64px; text-align: center; background: black; border: 1px solid rgba(255,255,255,0.1); border-radius: 4px; padding: 4px;"
+            />
+            <span class="text-[10px] text-slate-500 uppercase font-mono font-bold">m³/h</span>
+          </div>
+        </div>
+
+        <!-- Head input -->
+        <div>
+          <label class="block text-[10px] uppercase text-slate-500 tracking-wider mb-1">Required Dynamic Head (H)</label>
+          <div class="flex items-center gap-2">
+            <input
+              type="range"
+              min="5"
+              max="100"
+              id="input-head-range"
+              value="24"
+              oninput="syncHeadInputs(this.value)"
+              class="w-full accent-amber-500 h-1 bg-black rounded-lg"
+            />
+            <input
+              type="number"
+              id="input-head"
+              value="24"
+              oninput="syncHeadInputs(this.value)"
+              style="width: 64px; text-align: center; background: black; border: 1px solid rgba(255,255,255,0.1); border-radius: 4px; padding: 4px;"
+            />
+            <span class="text-[10px] text-slate-500 uppercase font-mono font-bold">m</span>
+          </div>
+        </div>
+
+        <!-- Static head & NPSHa -->
+        <div class="grid grid-cols-2 gap-3 pb-3 border-b border-white/5">
+          <div>
+            <label class="block text-[10px] uppercase text-slate-500 tracking-wider mb-1" title="Static portion of system head">
+              Static Head (H_st)
+            </label>
+            <div class="flex items-center gap-1.5">
+              <input
+                type="number"
+                id="input-static-head"
+                value="8"
+                oninput="updateSelectionParams()"
+                class="w-full text-xs p-2 bg-black border border-white/10 text-white font-mono focus:border-amber-500 outline-none rounded"
+              />
+              <span class="text-[10px] text-slate-500 font-mono">m</span>
+            </div>
+          </div>
+
+          <div>
+            <label class="block text-[10px] uppercase text-slate-500 tracking-wider mb-1" title="NPSH Available at pump inlet">
+              Req. NPSHa
+            </label>
+            <div class="flex items-center gap-1.5">
+              <input
+                type="number"
+                step="0.1"
+                min="0.5"
+                id="input-npsha"
+                value="4.5"
+                oninput="updateSelectionParams()"
+                class="w-full text-xs p-2 bg-black border border-white/10 text-white font-mono focus:border-amber-500 outline-none rounded"
+              />
+              <span class="text-[10px] text-slate-500 font-mono">m</span>
+            </div>
+          </div>
+        </div>
+
+        <!-- Liquid selector -->
+        <div class="space-y-3">
+          <span class="block text-[10px] uppercase text-slate-500 tracking-wider font-bold">Liquid Medium Type</span>
+          <div class="grid grid-cols-3 gap-1 p-0.5 bg-black border border-white/10 rounded-sm">
+            <button
+              id="liquid-btn-water"
+              onclick="setLiquidType('water')"
+              class="liquid-btn py-1.5 rounded-xs text-[10px] font-sans font-bold uppercase tracking-wider text-center transition-all bg-amber-500 text-black"
+            >
+              Water
+            </button>
+            <button
+              id="liquid-btn-viscous"
+              onclick="setLiquidType('viscous')"
+              class="liquid-btn py-1.5 rounded-xs text-[10px] font-sans font-bold uppercase tracking-wider text-center transition-all text-slate-400 hover:text-white"
+            >
+              Viscous
+            </button>
+            <button
+              id="liquid-btn-slurry"
+              onclick="setLiquidType('slurry')"
+              class="liquid-btn py-1.5 rounded-xs text-[10px] font-sans font-bold uppercase tracking-wider text-center transition-all text-slate-400 hover:text-white"
+            >
+              Slurry
+            </button>
+          </div>
+
+          <!-- Viscous fields template -->
+          <div id="viscous-panel" class="hidden bg-[#111111] p-4 rounded border border-white/10 space-y-3">
+            <div class="flex items-center gap-1.5 text-slate-200 text-xs font-semibold">
+              <i data-lucide="droplets" class="h-4 w-4 text-blue-400"></i>
+              <span>Viscosity Factors</span>
+            </div>
+            <div class="grid grid-cols-2 gap-3 text-xs">
+              <div>
+                <label class="block text-[10px] uppercase text-slate-500 mb-1">Viscosity (cSt)</label>
+                <input
+                  type="number"
+                  min="1"
+                  id="viscosity-cst"
+                  value="45"
+                  oninput="updateSelectionParams()"
+                  class="w-full p-2 bg-black border border-white/10 text-white font-mono focus:border-amber-500 outline-none rounded"
+                />
+              </div>
+              <div>
+                <label class="block text-[10px] uppercase text-slate-500 mb-1">Fluid S.G.</label>
+                <input
+                  type="number"
+                  step="0.01"
+                  min="0.5"
+                  max="2.0"
+                  id="viscosity-sg"
+                  value="0.92"
+                  oninput="updateSelectionParams()"
+                  class="w-full p-2 bg-black border border-white/10 text-white font-mono focus:border-amber-500 outline-none rounded"
+                />
+              </div>
+            </div>
+            <p class="text-[10px] text-amber-500/80 italic font-sans leading-relaxed">
+              HI Centrifugal standards applied: Viscous fluid friction reduces velocity indices and decreases design mechanical boundaries.
+            </p>
+          </div>
+
+          <!-- Slurry fields template -->
+          <div id="slurry-panel" class="hidden bg-[#111111] p-4 rounded border border-white/10 space-y-3">
+            <div class="flex items-center gap-1.5 text-slate-200 text-xs font-semibold">
+              <i data-lucide="droplets" class="h-4 w-4 text-amber-500"></i>
+              <span>Slurry Properties (Warman Cave)</span>
+            </div>
+            <div class="grid grid-cols-3 gap-2 text-xs">
+              <div>
+                <label class="block text-[9px] uppercase text-slate-500 mb-1" title="Specific gravity of the solid particle">
+                  Solids S.G.
+                </label>
+                <input
+                  type="number"
+                  step="0.05"
+                  min="1.0"
+                  id="slurry-solids-sg"
+                  value="2.65"
+                  oninput="updateSelectionParams()"
+                  class="w-full p-1.5 bg-black border border-white/10 text-white font-mono focus:border-amber-500 outline-none rounded"
+                />
+              </div>
+              <div>
+                <label class="block text-[9px] uppercase text-slate-500 mb-1" title="Percent solids by weight">
+                  Conc C_w (%)
+                </label>
+                <input
+                  type="number"
+                  min="0"
+                  max="65"
+                  id="slurry-concentration-wt"
+                  value="25"
+                  oninput="updateSelectionParams()"
+                  class="w-full p-1.5 bg-black border border-white/10 text-white font-mono focus:border-amber-500 outline-none rounded"
+                />
+              </div>
+              <div>
+                <label class="block text-[9px] uppercase text-slate-500 mb-1" title="Median solid particle diameter in mm">
+                  d50 (mm)
+                </label>
+                <input
+                  type="number"
+                  step="0.01"
+                  min="0.01"
+                  id="slurry-d50"
+                  value="0.18"
+                  oninput="updateSelectionParams()"
+                  class="w-full p-1.5 bg-black border border-white/10 text-white font-mono focus:border-amber-500 outline-none rounded"
+                />
+              </div>
+            </div>
+            <div class="text-[10px] text-amber-500 font-mono space-y-0.5 pt-1.5 border-t border-white/5">
+              <div>Calculated Mixture S.G.: <span id="calc-mixture-sg" class="font-bold text-white">1.200</span></div>
+            </div>
+          </div>
+        </div>
+
+        <!-- De-rating Multipliers summary -->
+        <div class="bg-[#111111] p-3 rounded text-[10px] font-mono text-slate-400 space-y-1.5 border border-white/5">
+          <span class="text-[9px] font-bold uppercase tracking-wider text-slate-500 block">De-rating multipliers (HR, CQ, ER):</span>
+          <div class="flex justify-between">
+            <span>Head factor (HR):</span>
+            <span id="mult-hr" class="font-bold text-white">1.000</span>
+          </div>
+          <div class="flex justify-between">
+            <span>Flow factor (CQ):</span>
+            <span id="mult-cq" class="font-bold text-white">1.000</span>
+          </div>
+          <div class="flex justify-between">
+            <span>Eff de-rating (ER):</span>
+            <span id="mult-er" class="font-bold text-white">1.000</span>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Candidates List Column -->
+  <div class="xl:col-span-8 space-y-6">
+    <div class="bg-[#0b0b0b] p-6 rounded border border-white/5 shadow-2xl">
+      <div class="flex items-center justify-between mb-4 border-b border-white/15 pb-3">
+        <h3 id="candidates-header-title" class="text-sm font-serif-clean italic text-amber-200">
+          Compatible Centrifugal Models Grid (0 Results)
+        </h3>
+        
+        <button
+          onclick="autoSelectBestPump()"
+          id="btn-auto-select"
+          class="hidden text-[10px] bg-amber-600 hover:bg-amber-500 text-black font-bold uppercase tracking-wider px-3 py-1.5 rounded transition-colors cursor-pointer"
+        >
+          Auto-Select Optimal BEP
+        </button>
+      </div>
+
+      <!-- Candidate matching grid space -->
+      <div id="candidates-grid" class="space-y-3 max-h-[310px] overflow-y-auto pr-1">
+        <!-- Dyn contents -->
+      </div>
+    </div>
+
+    <!-- Operating Details & curve plot -->
+    <div id="selection-details-card" class="hidden bg-[#0b0b0b] p-6 rounded border border-white/5 space-y-6 shadow-2xl">
+      <div class="border-b border-white/10 pb-3 flex flex-wrap items-center justify-between gap-2">
+        <h4 id="detail-pump-model-name" class="text-sm font-serif-clean italic text-amber-200">
+          Performance Dynamics: -
+        </h4>
+        <div id="detail-pump-spec-line" class="text-[10px] text-slate-500 font-mono uppercase tracking-wide">
+          Specification: -
+        </div>
+      </div>
+
+      <!-- Specs indicator blocks -->
+      <div class="grid grid-cols-1 md:grid-cols-3 gap-4">
+        <div class="bg-black p-4 rounded border border-white/5 flex items-center gap-3">
+          <i data-lucide="gauge" class="h-8 w-8 text-amber-500 shrink-0"></i>
+          <div>
+            <div class="text-[9px] text-slate-500 uppercase tracking-widest font-bold">Operating Speed</div>
+            <div class="text-base font-mono font-bold text-slate-200 mt-0.5">
+              <span id="detail-rpm">-</span> <span class="text-[10px] text-slate-500 font-normal">RPM</span>
+            </div>
+            <div id="detail-speed-percent" class="text-[10px] text-amber-500 font-mono mt-0.5">- % of nominal</div>
+          </div>
+        </div>
+
+        <div class="bg-black p-4 rounded border border-white/5 flex items-center gap-3">
+          <i data-lucide="zap" class="h-8 w-8 text-emerald-500 shrink-0"></i>
+          <div>
+            <div class="text-[9px] text-slate-500 uppercase tracking-widest font-bold">Duty Efficiency</div>
+            <div class="text-base font-mono font-bold text-emerald-400 mt-0.5">
+              <span id="detail-eff">-</span> <span class="text-[10px] text-slate-500 font-normal">%</span>
+            </div>
+            <div id="detail-bep-info" class="text-[10px] text-emerald-500/80 font-mono mt-0.5">De-rated BEP: -%</div>
+          </div>
+        </div>
+
+        <div class="bg-black p-4 rounded border border-white/5 flex items-center gap-3">
+          <i data-lucide="bar-chart-2" class="h-8 w-8 text-blue-500 shrink-0"></i>
+          <div>
+            <div class="text-[9px] text-slate-500 uppercase tracking-widest font-bold">Power Draw</div>
+            <div class="text-base font-mono font-bold text-slate-200 mt-0.5">
+              <span id="detail-power">-</span> <span class="text-[10px] text-slate-500 font-normal">kW</span>
+            </div>
+            <div id="detail-fluid-load" class="text-[10px] text-slate-400 font-sans mt-0.5">- S.G. fluid load</div>
+          </div>
+        </div>
+      </div>
+
+      <!-- Operating Point Curve Plot Frame -->
+      <div class="space-y-3">
+        <span class="block text-[10px] uppercase text-slate-500 tracking-widest font-bold">
+          Duty vs System Operating Point Curve
+        </span>
+        <div style="position: relative; height:320px; width:100%">
+          <canvas id="selectionChartCanvas"></canvas>
+        </div>
+      </div>
+    </div>
+
+    <!-- Empty solver details card -->
+    <div id="selection-empty-card" class="bg-black border border-dashed border-white/10 p-16 text-center rounded flex flex-col items-center justify-center space-y-3">
+      <i data-lucide="gauge" class="h-8 w-8 text-slate-700 animate-pulse"></i>
+      <h3 class="font-serif-clean italic text-slate-400 text-sm">Pump Performance Solver</h3>
+      <p class="text-xs text-slate-500 max-w-sm leading-relaxed">
+        Click any compatible candidate pump model on the matching grid above to visualize detailed hydraulic de-ratings, real-time power calculations, and dynamic operating point charts.
+      </p>
+    </div>
+  </div>
+</div>

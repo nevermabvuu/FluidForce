@@ -1,0 +1,49 @@
+<div class="space-y-6 animate-fadeIn font-sans">
+  <!-- Selection row -->
+  <div class="bg-[#0d0d0d] p-6 rounded border border-white/5 space-y-4 shadow-2xl">
+    <h3 class="text-sm font-serif-clean italic text-amber-200 border-b border-amber-900/50 pb-2 flex items-center gap-2">
+      <i data-lucide="columns" class="h-4 w-4 text-amber-500"></i>
+      Select Pumps in Database to Compare Side-by-Side (Max 3)
+    </h3>
+
+    <div id="comparison-selector-buttons" class="flex flex-wrap gap-2">
+      <!-- Checked buttons loaded dynamically -->
+    </div>
+  </div>
+
+  <!-- Comparison Matrix Display -->
+  <div id="comparison-display-container" class="hidden grid grid-cols-1 lg:grid-cols-12 gap-8">
+    <!-- Table Specs comparison -->
+    <div class="lg:col-span-6 bg-[#0d0d0d] p-6 rounded border border-white/5 overflow-x-auto shadow-2xl">
+      <h4 class="text-sm font-serif-clean italic text-amber-200 mb-4 border-b border-white/5 pb-2">Specs Comparison Grid</h4>
+      <table class="w-full text-xs text-left border-collapse">
+        <thead>
+          <tr id="comparison-table-headers" class="border-b border-white/10 text-slate-500 font-bold py-2.5">
+            <th class="py-2 text-[10px] uppercase tracking-wider">Specification</th>
+            <!-- Dynamic model th -->
+          </tr>
+        </thead>
+        <tbody id="comparison-table-body" class="divide-y divide-white/5 font-sans">
+          <!-- Dynamically populated comparison rows -->
+        </tbody>
+      </table>
+    </div>
+
+    <!-- Graphical Comparison -->
+    <div class="lg:col-span-6 bg-[#0d0d0d] p-6 rounded border border-white/5 space-y-4 shadow-2xl">
+      <h4 class="text-sm font-serif-clean italic text-amber-200">Overlaid Catalog Performance Head-curves</h4>
+      <div style="position: relative; height:320px; width:100%">
+        <canvas id="comparisonChartCanvas"></canvas>
+      </div>
+    </div>
+  </div>
+
+  <!-- Empty state placeholder -->
+  <div id="comparison-empty-placeholder" class="bg-black border border-dashed border-white/10 py-16 text-center rounded flex flex-col items-center justify-center space-y-3">
+    <i data-lucide="arrow-right-left" class="h-10 w-10 text-slate-700 animate-pulse"></i>
+    <h3 class="font-serif-clean italic text-slate-400 text-sm">Pump Comparison Matrix</h3>
+    <p class="text-xs text-slate-500 max-w-sm leading-relaxed">
+      Select catalog stage models in the checkbox selector list above to overlay high-res Head-vs-Flow charts, motor power limits, and BEP specifications side-by-side.
+    </p>
+  </div>
+</div>
